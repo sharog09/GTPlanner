@@ -38,6 +38,27 @@ class TracedReActOrchestratorFlow(AsyncFlow):
 
         return exec_result
 
+    async def run_async(self, shared):
+        """
+        重写 run_async 方法以确保与 pocketflow_tracing 兼容
+        
+        这个方法确保 TracedReActOrchestratorFlow 有一个明确的 run_async 方法，
+        避免 pocketflow_tracing 装饰器在获取 original_run_async 时出现问题。
+        """
+        # 调用父类的 run_async 方法
+        return await super().run_async(shared)
+
+    def run_async_fallback(self, shared):
+        """
+        提供一个同步的 fallback 方法，以防 pocketflow_tracing 需要它
+        
+        这个方法是为了解决 Issue #45 中提到的 '_traced_run_async_fallback' 属性问题。
+        虽然这个方法可能不会被直接调用，但它的存在可以确保装饰器正确工作。
+        """
+        # 这是一个同步方法，主要用于兼容性
+        # 实际的异步执行应该通过 run_async 进行
+        raise NotImplementedError("run_async_fallback is not implemented. Use run_async instead.")
+
 
 class ReActOrchestratorFlow:
     """
@@ -80,8 +101,6 @@ class ReActOrchestratorFlow:
         except Exception as e:
             print(f"❌ 异步ReAct主控制器流程执行失败: {e}")
             raise e
-
-
 
 
 
